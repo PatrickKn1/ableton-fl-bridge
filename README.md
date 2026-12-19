@@ -31,6 +31,9 @@ Windows may say it protected your PC, because the installer is not signed. If yo
 | Ableton Live | 12.4.3 or newer | 12.4.17 Suite |
 | FL Studio | 21.2 or newer, with its VST plug-in | 2026 (26.2.2) Producer Edition |
 
+The VST plug-in is an option in FL Studio's installer. If you don't have it, run that installer again and make sure **VSTi** is selected
+under **FL plugin (64bit)**. Without it, the bridge opens the whole FL Studio program instead of just the piano roll.
+
 This is an early version, tested on one PC. Please [tell us](https://github.com/PatrickKn1/ableton-fl-bridge/issues) how it goes on yours.
 
 ## Set up Ableton once
