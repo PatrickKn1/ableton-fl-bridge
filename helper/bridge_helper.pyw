@@ -291,7 +291,7 @@ def ask_live(op, seconds=6, **more):
             return r
         if time.time() >= end:
             drop('live_request.json')
-            raise Stop('Ableton did not answer. Check that "FL_Bridge" is chosen as a Control Surface under\n'
+            raise Stop('Ableton did not answer. Check that "FL Bridge" is chosen as a Control Surface under\n'
                        'Settings > Tempo & MIDI, and that no Ableton window is waiting for an answer.')
 
 

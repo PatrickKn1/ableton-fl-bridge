@@ -12,7 +12,7 @@ import winreg
 from ctypes import wintypes as w
 
 LIVE_MIN = (12, 4, 3)       # the first Live whose scripts can open a plug-in's window
-FL_MIN = (21, 1)            # the first FL Studio with the piano roll script functions the bridge needs
+FL_MIN = (21, 2)            # piano roll scripts came with 21.1, but they can delete a single note only since 21.2
 FL_TESTED = (26,)
 PLUGIN = 'FL Studio VSTi.dll'
 # For trying out the installer: no-live, no-fl, old-live, old-fl, untested-fl, no-plugin (comma-separated)
@@ -100,7 +100,7 @@ def find_fl():
     program = next((p for p in found if p and os.path.isfile(p)), None)
     if not program:
         return None, ()
-    return program, (20, 9, 2) if 'old-fl' in PRETEND else (24, 2, 1) if 'untested-fl' in PRETEND else file_version(program)
+    return program, (21, 1, 1) if 'old-fl' in PRETEND else (24, 2, 1) if 'untested-fl' in PRETEND else file_version(program)
 
 
 def user_library():

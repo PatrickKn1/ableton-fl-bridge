@@ -176,7 +176,7 @@ begin
   if (Page <> wpFinished) or not WasPlaced then Exit;
   Text := 'Three steps are left, once, in Ableton Live:' + #13#10#13#10
     + '1.  Restart Ableton if it was open, then choose Options > Settings.' + #13#10#13#10
-    + '2.  Tempo & MIDI: pick FL_Bridge in an empty Control Surface row.' + #13#10#13#10;
+    + '2.  Tempo & MIDI: pick FL Bridge in an empty Control Surface row.' + #13#10#13#10;
   if VstFolder <> '' then
     Text := Text + '3.  Plug-Ins: set "VST2 Plug-In Custom Folder" to' + #13#10 + '     ' + VstFolder + #13#10 + '     and switch on "Use VST2 Plug-In Custom Folder".'
       + #13#10#13#10 + 'The guide shows these steps with pictures.';

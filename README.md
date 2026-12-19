@@ -29,14 +29,14 @@ Windows may say it protected your PC, because the installer is not signed. If yo
 | --- | --- | --- |
 | Windows | 10 or 11, 64-bit | 11 |
 | Ableton Live | 12.4.3 or newer | 12.4.17 Suite |
-| FL Studio | 21.1 or newer, with its VST plug-in | 2026 (26.2.2) Producer Edition |
+| FL Studio | 21.2 or newer, with its VST plug-in | 2026 (26.2.2) Producer Edition |
 
 This is an early version, tested on one PC. Please [tell us](https://github.com/PatrickKn1/ableton-fl-bridge/issues) how it goes on yours.
 
 ## Set up Ableton once
 
 1. Restart Ableton and open **Options > Settings**.
-2. **Tempo & MIDI:** choose **FL_Bridge** in an empty Control Surface row.
+2. **Tempo & MIDI:** choose **FL Bridge** in an empty Control Surface row.
 3. **Plug-Ins:** set **VST2 Plug-In Custom Folder** to the folder with FL Studio's plug-in, normally `C:\Program Files\Common Files\VST2`,
    and switch on **Use VST2 Plug-In Custom Folder**.
 
@@ -59,7 +59,7 @@ There is a [guide with pictures](docs/guide.html) too; the installer puts it in 
 - Slide notes, fine pitch, note repeats and FL's automation curves cannot leave FL Studio.
 - The last 50 versions of edited clips are kept in `%LOCALAPPDATA%\Ableton FL Bridge\backups`.
 - To remove the bridge, uninstall it in Windows Settings. Your backups stay. Ableton remembers its own settings, so also set the
-  **FL_Bridge** row back to **None** under **Options > Settings > Tempo & MIDI**.
+  **FL Bridge** row back to **None** under **Options > Settings > Tempo & MIDI**.
 
 ## More
 

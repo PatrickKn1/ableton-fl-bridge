@@ -26,6 +26,7 @@ None of this is documented by the makers. It was found by trying, with FL Studio
 
 **FL Studio**
 
+- Piano roll scripts exist since FL Studio 21.1, and `deleteNote` since 21.2.
 - Piano roll scripts may read and write files only inside their own folder, and may never rename or delete one.
 - A script dropped on the piano roll runs at once.
 - While some notes are selected, a script sees only those. Reading then would lose the other notes, so the script lifts the selection

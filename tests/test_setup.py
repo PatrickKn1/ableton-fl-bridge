@@ -23,7 +23,7 @@ class Setup(unittest.TestCase):
     def test_refuses_without_fl_studio(s): s.fl = (None, ()); r = locate.check()['stop']; s.assertEqual(len(r), 1); s.assertIn('FL Studio was not found', r[0])
     def test_names_both_when_both_are_missing(s): s.live = s.fl = (None, ()); s.assertEqual(len(locate.check()['stop']), 2)
     def test_refuses_versions_that_are_too_old(s):
-        s.live = ('x', (12, 4, 2)); s.assertIn('12.4.2 is too old', locate.check()['stop'][0]); s.live = ('x', (12, 4, 3)); s.assertEqual(locate.check()['stop'], []); s.fl = ('x', (20, 9)); s.assertIn('20.9 is too old', locate.check()['stop'][0])
+        s.live = ('x', (12, 4, 2)); s.assertIn('12.4.2 is too old', locate.check()['stop'][0]); s.live = ('x', (12, 4, 3)); s.assertEqual(locate.check()['stop'], []); s.fl = ('x', (21, 1, 1)); s.assertIn('21.1.1 is too old', locate.check()['stop'][0]); s.fl = ('x', (21, 2)); s.assertEqual(locate.check()['stop'], [])
     def test_an_unreadable_version_is_not_let_through(s): s.live = ('x', ()); s.assertIn('unknown version', locate.check()['stop'][0])
     def test_warns_but_goes_on(s): s.fl = ('x', (24, 2)); s.assertEqual((len(locate.check()['warn']), locate.check()['stop']), (1, [])); s.plugin = None; s.assertEqual(len(locate.check()['warn']), 2)
     def test_result_file_keeps_every_letter(s):

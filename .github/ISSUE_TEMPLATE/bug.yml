@@ -11,7 +11,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      placeholder: Windows 11, Ableton Live 12.4.17 Suite, FL Studio 26.2.2, bridge 0.9.0
+      placeholder: Windows 11, Ableton Live 12.4.17 Suite, FL Studio 26.2.2, bridge 0.9.1
     validations:
       required: true
   - type: textarea
