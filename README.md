@@ -58,7 +58,8 @@ There is a [guide with pictures](docs/guide.html) too; the installer puts it in 
   Macro 2. Ableton allows this only for clips in Session View.
 - Slide notes, fine pitch, note repeats and FL's automation curves cannot leave FL Studio.
 - The last 50 versions of edited clips are kept in `%LOCALAPPDATA%\Ableton FL Bridge\backups`.
-- To remove the bridge, uninstall it in Windows Settings. Your backups stay.
+- To remove the bridge, uninstall it in Windows Settings. Your backups stay. Ableton remembers its own settings, so also set the
+  **FL_Bridge** row back to **None** under **Options > Settings > Tempo & MIDI**.
 
 ## More
 
