@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Ableton Bridge for FL Studio's piano roll.
+# Loads the notes Ableton sent, or hands the notes back, whichever the shortcut helper asked for.
+# The helper drops this script on the piano roll. Choosing it by hand works too: piano roll > tools (wrench) > Ableton Bridge.
+import json
+import os
+import flpianoroll as flp
+
+DATA = r'@DATA@'
+COMMAND = os.path.join(DATA, 'fl_command.json')
+ANSWER = os.path.join(DATA, 'fl_answer.json')
+STATE = os.path.join(DATA, 'fl_state.json')
+score = flp.score
+EXTRAS = (('release', 'r'), ('pan', 'n'), ('fcut', 'x'), ('fres', 'y'))     # note properties, 0 to 1, 0.5 when untouched
+
+
+# FL lets a script read and write only inside its own scripts folder, and never rename or delete there.
+# So files are written in place, and the number of the last request handled is kept instead of removing it.
+def read(path, default=None):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def write(path, data):
+    text = json.dumps(data)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+# While some notes are selected, FL shows a script only those: reading then would lose the others, and clearing would leave
+# them. So a selection is lifted first, and put back when the script runs again.
+def where(n):
+    return [int(n.number), int(n.time)]
+
+
+def lift():
+    out = []
+    for i in range(score.noteCount):
+        n = score.getNote(i)
+        if n.selected:
+            out.append(where(n))
+            n.selected = False
+    return out
+
+
+def signature():
+    out = []
+    for i in range(score.noteCount):
+        n = score.getNote(i)
+        out.append([int(n.number), int(n.time), int(n.length), int(round(n.velocity * 128)), 1 if n.muted else 0])
+    return sorted(out)
+
+
+def confirm(title, text):
+    form = flp.ScriptDialog(title, text)
+    run = getattr(form, 'execute', None) or getattr(form, 'Execute')
+    return bool(run())
+
+
+def load(cmd):
+    here = signature()
+    if here and not cmd.get('force') and here != state.get('notes', []):
+        ok = confirm('Ableton Bridge', 'This piano roll already has notes that did not come from Ableton.\r\n'
+                     'Press Accept to replace them, or close this and pick an empty pattern first.')
+        if not ok:
+            return dict(ok=False, why='kept')
+    score.clearNotes(True)
+    ppq = score.PPQ
+    for i in cmd['notes']:
+        n = flp.Note()
+        n.number = int(i['p'])
+        n.time = int(round(i['t'] * ppq))
+        n.length = max(1, int(round(i['l'] * ppq)))
+        n.velocity = float(i['v'])
+        n.muted = bool(i['m'])
+        for name, key in EXTRAS:
+            if key in i:
+                setattr(n, name, float(i[key]))
+        score.addNote(n)
+    return dict(ok=True, count=score.noteCount)
+
+
+def save():
+    ppq = score.PPQ
+    notes, slides = [], 0
+    for i in range(score.noteCount):
+        n = score.getNote(i)
+        if n.slide:                 # a slide bends another note, so on its own it would be a wrong note
+            slides += 1
+            continue
+        notes.append(dict(p=int(n.number), t=n.time / ppq, l=n.length / ppq, v=float(n.velocity), m=bool(n.muted),
+                          **{key: float(getattr(n, name, 0.5)) for name, key in EXTRAS}))
+    return dict(ok=True, notes=notes, slides=slides, ppq=ppq)
+
+
+command = read(COMMAND)
+state = read(STATE, {})
+# Run by hand, or started late for a request that was given up: there is nothing to do. No message either, because FL's
+# window is usually hidden then, and a message nobody sees would block FL for good.
+if command and command['seq'] != state.get('done'):
+    state['done'] = command['seq']
+    write(STATE, state)             # tells the helper that this script is running
+    try:
+        picked = lift()
+        if picked:                  # the helper runs the script again, now that every note can be seen
+            answer = dict(ok=True, again=True, picked=picked)
+        else:
+            picked = command.get('picked', [])
+            if command['op'] == 'delete':
+                for i in reversed(range(score.noteCount)):
+                    if command.get('all') or where(score.getNote(i)) in picked:
+                        score.deleteNote(i)
+            answer = load(command) if command['op'] == 'load' else save()
+            for i in range(score.noteCount if command['op'] == 'save' else 0):      # a clip just loaded starts unselected
+                if where(score.getNote(i)) in picked:
+                    score.getNote(i).selected = True
+    except Exception as e:
+        answer = dict(ok=False, why='error', text='%s: %s' % (type(e).__name__, e))
+    if answer['ok'] and not answer.get('again'):
+        state['notes'] = signature()
+        write(STATE, state)
+    answer['seq'] = command['seq']
+    write(ANSWER, answer)

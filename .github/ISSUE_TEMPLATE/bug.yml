@@ -1,0 +1,22 @@
+name: Something does not work
+description: Tell us what happened
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened instead of what you expected?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Windows 11, Ableton Live 12.4.17 Suite, FL Studio 26.2.2, bridge 0.9.0
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Last lines of the log
+      description: From %LOCALAPPDATA%\Ableton FL Bridge\helper.log. It holds your track and clip names, so check it first.
+      render: text
