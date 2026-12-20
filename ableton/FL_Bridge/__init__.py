@@ -92,7 +92,7 @@ class FLBridge(ControlSurface):
             seq = req.get('seq')
             if time.time() - float(req.get('at', 0)) > 15:
                 return                                  # left over from an earlier press
-            out = dict(export=lambda: self._export(req), fl_open=self._fl_open, fl_close=self._fl_close,
+            out = dict(export=lambda: self._export(req), fl_open=lambda: self._fl_open(req), fl_close=self._fl_close,
                        listen=self._listen, unlisten=self._unlisten, done=self._done, play=self._play,
                        undo=lambda: self._step(-1), redo=lambda: self._step(1)).get(
                 req.get('op'), lambda: self._import(req))()
@@ -397,9 +397,10 @@ class FLBridge(ControlSurface):
         return search(browser.user_library, PRESET, ('preset', 'instrument', 'plug', 'vst', 'fl studio', 'image-line')) \
             or search(browser.plugins, PLUGIN, None)
 
-    def _fl_open(self):
+    def _fl_open(self, req):
         """Opens FL Studio's plugin window; puts the plugin on a track of its own first if the set has none.
-        state: 'open', 'loading' (ask again), or 'none' when Ableton does not know the plugin."""
+        state: 'open', 'loading' (ask again), 'none' when Ableton does not know the plugin, or 'playing': loading it
+        interrupts the sound for about 0.2 s at any buffer size, so that waits until playback stops, or 'stop' allows it."""
         song = self.song()
         device = next((d for d in map(self._fl_on, song.tracks) if d is not None), None)
         if device is not None:
@@ -419,6 +420,11 @@ class FLBridge(ControlSurface):
         item = self._fl_item()
         if item is None:
             return dict(ok=True, state='none')
+        if song.is_playing:
+            if not req.get('stop'):
+                return dict(ok=True, state='playing')
+            song.stop_playing()
+            return dict(ok=True, state='loading')       # the next time it is asked, the sound has stopped
         view = song.view
         self._loading = dict(at=time.time(), track=view.selected_track, slot=view.highlighted_clip_slot,
                              armed=[t for t in song.tracks if getattr(t, 'can_be_armed', False) and t.arm])

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- Loading FL Studio into a set interrupts the sound for a moment. If Ableton is playing, the bridge now asks before it stops playback to do that.
+
 ## 0.9.1
 
 - Needs FL Studio 21.2 instead of 21.1: only from 21.2 on can the bridge delete notes when you press Delete in the piano roll.

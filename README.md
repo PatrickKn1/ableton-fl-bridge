@@ -49,8 +49,9 @@ This is an early version, tested on one PC. Please [tell us](https://github.com/
 2. Click **Edit in FL Studio** at the top right of Ableton, or press Ctrl+Alt+B.
 3. Edit, then click **Done**.
 
-The first time in a set this adds a track called FL Studio, which takes a few seconds. To skip that, drag the preset
-**FL Studio Bridge** from your User Library into your template.
+The first time in a set this adds a track called FL Studio, which takes a few seconds and interrupts the sound for a moment. If Ableton is
+playing, the bridge asks before it stops playback for that. To skip it, drag the preset **FL Studio Bridge** from your User Library into
+your template.
 
 There is a [guide with pictures](docs/guide.html) too; the installer puts it in your Start menu.
 
@@ -59,6 +60,8 @@ There is a [guide with pictures](docs/guide.html) too; the installer puts it in 
 - FL Studio's C5 is Ableton's C3. It is the same note.
 - Pan, Mod X and Mod Y become automation in the clip. Mod X moves the instrument's filter, or Macro 1 of a rack; Mod Y its resonance, or
   Macro 2. Ableton allows this only for clips in Session View.
+- In a heavy set with a buffer of 256 samples or less, opening a clip that is not playing can drop a few milliseconds of sound while the
+  rest of the set plays. A larger buffer avoids it.
 - Slide notes, fine pitch, note repeats and FL's automation curves cannot leave FL Studio.
 - The last 50 versions of edited clips are kept in `%LOCALAPPDATA%\Ableton FL Bridge\backups`.
 - To remove the bridge, uninstall it in Windows Settings. Your backups stay. Ableton remembers its own settings, so also set the

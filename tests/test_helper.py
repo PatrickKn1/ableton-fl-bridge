@@ -78,6 +78,23 @@ class Edits(Roll):
         s.assertTrue(s.h.unsaved())
 
 
+class Loading(Roll):
+    """FL is loaded into a playing set only when the user agrees to stop it."""
+    test_a_quick_fl_is_asked_once = test_a_slow_start_is_waited_for_not_repeated = test_a_press_that_missed_is_tried_again_elsewhere_at_once = None
+    test_it_works_again_after_a_failure = test_a_window_of_fl_that_blocks_it_is_named = None
+    def opens(s, answer):
+        s.asked, s.said, there = [], [], []
+        def live(op, seconds=6, stop=False):
+            s.asked.append(stop)
+            if not stop: return dict(state='playing')
+            if s.asked.count(True) == 1: return dict(state='loading')
+            there.append(7); return dict(state='open')
+        fakes = dict(ask_live=live, say=lambda text, ask=False: s.said.append((text, ask)) or answer, solo_roll=lambda: there[0] if there else None, fl_main=lambda: 1, ready=lambda *a: True, status=lambda t: None)
+        with mock.patch.multiple(s.h, **fakes): s.h.swap(lambda: s.got.append(s.h.open_fl()))
+    def test_yes_stops_playback_and_loads(s): s.got = []; s.opens(True); s.assertEqual((s.got, s.asked, len(s.said)), ([7], [False, True, True], 1))
+    def test_no_leaves_everything_and_says_nothing_more(s): s.got = []; s.opens(False); s.assertEqual((s.got, s.asked, len(s.said)), ([], [False], 1)); s.assertFalse(s.h.WORK.locked())
+
+
 class Aiming(unittest.TestCase):
     def drive(s, path, rate, until=1.0):
         """Feeds pointer places at ``rate`` reports a second; returns when it let go and where the pointer was."""

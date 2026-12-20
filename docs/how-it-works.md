@@ -41,6 +41,10 @@ None of this is documented by the makers. It was found by trying, with FL Studio
 
 - Scripts can open a plug-in's window since Live 12.4.3.
 - Adding a track with an instrument moves the arm button to it. The bridge puts it back.
+- Loading FL's plug-in while Live plays dropped 160 to 260 ms of sound, with 4 or 56 busy tracks and with a buffer of 128 or 512 samples.
+  So the bridge loads it only while playback is stopped.
+- Changing a track's MIDI From while Live plays can drop two buffers. With 56 busy tracks it did so almost every time at 128 samples,
+  sometimes at 256 and never at 512; with 4 tracks never. Showing and hiding the piano roll's window dropped nothing.
 - Scripts cannot write per-note pan or expression. Pan, Mod X and Mod Y become automation in the clip instead, which Live allows only
   for Session clips.
 

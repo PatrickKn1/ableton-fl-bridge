@@ -596,9 +596,14 @@ def open_fl():
         roll = solo_roll()
         if roll:
             return roll
-        start, state = time.time(), 'loading'
+        start, state, stop = time.time(), 'loading', False
         while state == 'loading' and time.time() - start < 90:
-            state = ask_live('fl_open', 90)['state']
+            state = ask_live('fl_open', 90, stop=stop)['state']
+            if state == 'playing':
+                if not say('FL Studio is not in this set yet, and loading it interrupts the sound for a moment.\n\n'
+                           'Stop playback and load it now?', ask=True):
+                    raise Stop('')                      # the user's own choice, so there is nothing to tell
+                start, state, stop = time.time(), 'loading', True
             if state == 'loading':
                 status('Opening FL Studio...')
                 time.sleep(0.3)

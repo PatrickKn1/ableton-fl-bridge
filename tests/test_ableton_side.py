@@ -133,6 +133,13 @@ class Side(unittest.TestCase):
     def test_fl_plugin_is_added_once_then_opened(s):
         s.assertEqual(s.ask('fl_open')['state'], 'loading'); s.assertEqual([i.name for i in s.b.loaded], ['FL Studio VSTi']); s.assertEqual(s.ask('fl_open')['state'], 'loading'); s.assertEqual(len(s.b.loaded), 1)
         d = NS(class_name='PluginDevice', name='FL Studio VSTi', is_editor_open=False, parameters=[]); s.b.S.tracks[-1].devices.append(d); s.assertEqual(s.ask('fl_open')['state'], 'open'); s.assertTrue(d.is_editor_open); s.assertIs(s.b.S.view.selected_track, s.b.S.tracks[0]); s.ask('fl_close'); s.assertFalse(d.is_editor_open)
+    def test_fl_is_not_loaded_while_ableton_plays(s):
+        S = s.b.S; S.stop_playing = lambda: setattr(S, 'is_playing', False); S.is_playing = True; n = len(S.tracks)
+        s.assertEqual(s.ask('fl_open')['state'], 'playing'); s.assertEqual((S.is_playing, len(S.tracks), s.b.loaded), (True, n, []))
+        s.assertEqual(s.ask('fl_open', stop=True)['state'], 'loading'); s.assertEqual((S.is_playing, len(S.tracks), s.b.loaded), (False, n, []))
+        s.assertEqual(s.ask('fl_open', stop=True)['state'], 'loading'); s.assertEqual([i.name for i in s.b.loaded], ['FL Studio VSTi'])
+    def test_fl_that_is_there_opens_while_ableton_plays(s): s.with_fl(); s.b.S.is_playing = True; s.assertEqual(s.ask('fl_open')['state'], 'open'); s.assertTrue(s.b.S.is_playing)
+    def test_without_the_plugin_playback_is_left_alone(s): s.b.plugins = Item('root', Item('Serum')); s.b.S.is_playing = True; s.assertEqual(s.ask('fl_open')['state'], 'none'); s.assertTrue(s.b.S.is_playing)
     def test_fl_plugin_inside_a_rack_is_found(s): d = NS(class_name='PluginDevice', name='Mine', class_display_name='FL Studio VSTi', is_editor_open=False, parameters=[]); s.b.S.tracks[0].devices.append(NS(class_name='InstrumentGroupDevice', name='Rack', can_have_chains=True, parameters=[], chains=[NS(devices=[d])])); s.assertEqual(s.ask('fl_open')['state'], 'open')
     def test_without_the_plugin(s): s.b.plugins = Item('root', Item('Serum')); s.assertEqual(s.ask('fl_open')['state'], 'none'); s.assertEqual(len(s.b.S.tracks), 1)
 
